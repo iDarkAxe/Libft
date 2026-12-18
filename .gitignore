@@ -9,6 +9,9 @@ main
 **/a.out
 **/*.sw*
 libft.a
+libft.so
+demo_libft_dyn/demo
+demo_libft_dyn/demo_rpath
 **/*.a
 doxy-log-err.txt
 doxy-log.txt

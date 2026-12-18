@@ -1,4 +1,4 @@
-.PHONY : all clean fclean re bonus
+.PHONY : all clean fclean re bonus dyn dyn-bonus install-dyn uninstall-dyn
 CC = cc
 CFLAGS = -Wall -Wextra -Werror
 EXTRA_CFLAGS =
@@ -6,6 +6,10 @@ DEPENDANCIES = -MMD -MP
 NO_DIR = --no-print-directory
 MAKE := $(MAKE) -j $(NO_DIR)
 NAME = libft.a
+NAME_DYN = libft.so
+
+# Installation directory for the dynamic library (searched by ldconfig)
+P_LIB_INSTALL = /usr/local/lib
 
 CC_DEBUG = clang
 CC_DEBUG_CFLAGS = -g3 -D DEBUG=1 -Weverything -Wno-padded -pedantic -O2 -Wwrite-strings -Wconversion -Wno-suggest-override -Wno-suggest-destructor-override -Wno-incompatible-pointer-types-discards-qualifiers
@@ -29,6 +33,7 @@ P_FT_PRINTF = ft_printf/
 
 # Object directories
 P_OBJ = .obj/
+P_OBJ_DYN = .obj-dyn/
 
 # Header directories
 P_INC = inc/
@@ -144,6 +149,10 @@ P_OBJS = $(subst $(P_SRC), $(P_OBJ), $(SRCS))
 # List of depedencies
 DEPS = $(OBJS:%.o=%.d)
 
+# Objects for the dynamic library (compiled with -fPIC, separate directory)
+OBJS_DYN = $(subst $(P_SRC), $(P_OBJ_DYN), $(SRCS:.c=.o))
+DEPS_DYN = $(OBJS_DYN:%.o=%.d)
+
 # List of header files
 INCS = $(addprefix $(P_INC), $(INC))
 
@@ -154,6 +163,7 @@ SRCS_BONUS =	\
 
 OBJS_BONUS = $(subst $(P_SRC), $(P_OBJ), $(SRCS_BONUS:.c=.o))
 DEPS_BONUS = $(OBJS_BONUS:%.o=%.d)
+OBJS_DYN_BONUS = $(subst $(P_SRC), $(P_OBJ_DYN), $(SRCS_BONUS:.c=.o))
 #############################################################################################
 #                                                                                           #
 #                                          RULES                                            #
@@ -178,7 +188,44 @@ $(P_OBJ)%.o: $(P_SRC)%.c $(INCS)
 		echo "$(Red)Error creating $@$(Color_Off)"; \
 	fi
 
-bonus: 
+# Create dynamic library (shared object)
+dyn:
+	@$(MAKE) $(NAME_DYN)
+
+$(NAME_DYN): $(OBJS_DYN) $(INCS)
+	@if $(CC) -shared -o $(NAME_DYN) $(OBJS_DYN); then \
+		echo "$(Green)Creating dynamic library $@$(Color_Off)"; \
+	else \
+		echo "$(Red)Error creating $@$(Color_Off)"; \
+	fi
+
+$(P_OBJ_DYN)%.o: $(P_SRC)%.c $(INCS)
+	@mkdir -p $(dir $@)
+	@if $(CC) $(CFLAGS) $(EXTRA_CFLAGS) -fPIC $(DEPENDANCIES) -I $(P_INC) -c $< -o $@; then \
+		echo "$(Cyan)Compiling $< (PIC)$(Color_Off)"; \
+	else \
+		echo "$(Red)Error creating $@$(Color_Off)"; \
+	fi
+
+dyn-bonus:
+	@$(MAKE) $(NAME_DYN) OBJS_DYN="$(OBJS_DYN_BONUS)"
+
+# Install the dynamic library system-wide (run with: sudo make install-dyn)
+install-dyn: dyn
+	@if install -m 755 $(NAME_DYN) $(P_LIB_INSTALL)/$(NAME_DYN) && ldconfig; then \
+		echo "$(Green)Installed $(P_LIB_INSTALL)/$(NAME_DYN) (ldconfig updated)$(Color_Off)"; \
+	else \
+		echo "$(Red)Installation failed (try: sudo make install-dyn)$(Color_Off)"; \
+	fi
+
+uninstall-dyn:
+	@if rm -f $(P_LIB_INSTALL)/$(NAME_DYN) && ldconfig; then \
+		echo "$(Green)Uninstalled $(P_LIB_INSTALL)/$(NAME_DYN) (ldconfig updated)$(Color_Off)"; \
+	else \
+		echo "$(Red)Uninstallation failed (try: sudo make uninstall-dyn)$(Color_Off)"; \
+	fi
+
+bonus:
 	@$(MAKE) all OBJS="$(OBJS_BONUS)"
 
 # Debugging rules
@@ -197,6 +244,7 @@ debug-cc:
 # Rules for clean up
 clean:
 	rm -rfd $(P_OBJ)
+	rm -rfd $(P_OBJ_DYN)
 	rm -rfd $(OBJS)
 	rm -rfd $(DEPS)
 
@@ -204,7 +252,7 @@ clean-lib:
 	rm -rfd $(P_LIB)
 
 clean-bin:
-	rm -f $(NAME)
+	rm -f $(NAME) $(NAME_DYN)
 
 clean-obj:
 	@$(MAKE) clean
