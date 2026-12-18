@@ -14,7 +14,7 @@ jobs:
 
       - name: Install Norminette
         run: python3 -m pip install norminette
-      
+
       - name: Run Norminette on SRCS and INCS
         run: |
           norminette src inc | tee norm_results.txt

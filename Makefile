@@ -1,6 +1,7 @@
 .PHONY : all clean fclean re bonus
 CC = cc
 CFLAGS = -Wall -Wextra -Werror
+EXTRA_CFLAGS =
 DEPENDANCIES = -MMD -MP
 NO_DIR = --no-print-directory
 MAKE := $(MAKE) -j $(NO_DIR)
@@ -144,7 +145,7 @@ P_OBJS = $(subst $(P_SRC), $(P_OBJ), $(SRCS))
 DEPS = $(OBJS:%.o=%.d)
 
 # List of header files
-INCS = $(addprefix $(P_INC)/, $(INC))
+INCS = $(addprefix $(P_INC), $(INC))
 
 # Bonus
 SRCS_BONUS =	\
@@ -171,7 +172,7 @@ $(NAME): $(OBJS) $(INCS)
 
 $(P_OBJ)%.o: $(P_SRC)%.c $(INCS)
 	@mkdir -p $(dir $@)
-	@if $(CC) $(CFLAGS) $(DEPENDANCIES) -I $(P_INC) -c $< -o $@; then \
+	@if $(CC) $(CFLAGS) $(EXTRA_CFLAGS) $(DEPENDANCIES) -I $(P_INC) -c $< -o $@; then \
 		echo "$(Cyan)Compiling $<$(Color_Off)"; \
 	else \
 		echo "$(Red)Error creating $@$(Color_Off)"; \
