@@ -193,7 +193,7 @@ dyn:
 	@$(MAKE) $(NAME_DYN)
 
 $(NAME_DYN): $(OBJS_DYN) $(INCS)
-	@if $(CC) -shared -o $(NAME_DYN) $(OBJS_DYN); then \
+	@if $(CC) -shared -Wl,--no-undefined -o $(NAME_DYN) $(OBJS_DYN); then \
 		echo "$(Green)Creating dynamic library $@$(Color_Off)"; \
 	else \
 		echo "$(Red)Error creating $@$(Color_Off)"; \
