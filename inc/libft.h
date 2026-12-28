@@ -120,7 +120,12 @@ void		ft_rev_int(int *tab, size_t size);
 void		ft_bzero(void *s, size_t n);
 void		*ft_memcpy(void *destination, const void *source, size_t size);
 void		*ft_memset(void *pointer, int value, size_t count);
+# if OPTI_ALIGNMENT_FT == 1
+
 void		*ft_memset64(void *pointer, int value, size_t count);
+
+# endif
+
 void		*ft_memmove(void *destination, const void *source, size_t size);
 void		*ft_memchr(const void *memory_block, int searched_char,
 				size_t size);
