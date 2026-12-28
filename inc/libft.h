@@ -6,7 +6,7 @@
 /*   By: ppontet <ppontet@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/11/04 13:25:12 by ppontet           #+#    #+#             */
-/*   Updated: 2026/03/04 10:44:17 by ppontet          ###   ########lyon.fr   */
+/*   Updated: 2026/12/28 22:59:42 by ppontet          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@
 /**
  * @brief Activate the variadic functions
  * 1 is activated, 0 is desactivated
- * 
+ *
  */
 # ifndef FX_VA
 #  define FX_VA 0
@@ -28,7 +28,7 @@
 /**
  * @brief Activate the optimised functions
  * 1 is activated, 0 is desactivated
- * 
+ *
  */
 # ifndef OPTI_ALIGNMENT_FT
 #  define OPTI_ALIGNMENT_FT 1
@@ -39,13 +39,13 @@
  */
 typedef struct s_list
 {
-	void			*content;	/**< Pointer to the data stored in the node */
-	struct s_list	*next;		/**< Pointer to the next node in the list */
+	void			*content; /**< Pointer to the data stored in the node */
+	struct s_list	*next; /**< Pointer to the next node in the list */
 }			t_list;
 
 /**
  * @defgroup Basics Basic functions
- * @brief Basics functions 
+ * @brief Basics functions
  * @{
  */
 
@@ -73,12 +73,13 @@ int			ft_iswhitespace(int character);
 
 /**
  * @defgroup STR String functions
- * @brief String functions 
+ * @brief String functions
  * @{
  */
 
 size_t		ft_strlen(const char *the_string);
 size_t		ft_strlen_char(const char *the_string, int character);
+size_t		strnlen(const char *the_string, size_t maxlen);
 size_t		ft_strlcpy(char *dst, const char *src, size_t size);
 size_t		ft_strlcat(char *dst, const char *src, size_t size);
 char		*ft_strchr(const char *string, int searched_char);
